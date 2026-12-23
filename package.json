@@ -1,7 +1,7 @@
 {
   "name": "layouts-io",
-  "version": "7.1.0",
-  "description": "Open-source library of 60 notched-bento architectural website wireframes across 10 categories, 12 archetypes, and 29 block types.",
+  "version": "7.2.0",
+  "description": "Free, open-source library of 60 notched-bento website wireframes. Tune corners live, preview with demo content, and export Figma SVG, HTML, Tailwind or React.",
   "type": "module",
   "license": "MIT",
   "repository": {

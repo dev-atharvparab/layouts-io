@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="fonts/Inter-400-sub.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/Inter-700-sub.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="bento-system.css?v=7.0">
+  <link rel="stylesheet" href="bento-system.css?v=7.2">
   <style>
     @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('fonts/Inter-400-sub.ttf') format('truetype'); }
     @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('fonts/Inter-600-sub.ttf') format('truetype'); }
@@ -35,7 +35,13 @@
       box-shadow: 0 18px 40px rgba(0,0,0,.28); max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none;
     }
     .dock::-webkit-scrollbar { display: none; }
-    .dock-b { height: 34px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #CFCBC2; transition: background .15s, color .15s; }
+    @media (max-width: 760px) {
+      body { padding-bottom: 140px; }
+      .dock { left: 10px; right: 10px; bottom: 10px; transform: none; width: fit-content; max-width: none; margin-inline: auto; flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+      .dock-sep, #btnVp1440, #btnVp768, #btnVp390 { display: none; }
+      .dock-tag { flex-basis: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+    }
+    .dock-b { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #CFCBC2; transition: background .15s, color .15s; }
     .dock-b:hover, .dock-b.on { background: #F7F6F2; color: #121215; }
     .dock-sep { width: 1px; height: 20px; background: rgba(255,255,255,.18); flex: none; }
     .dock-tag { font-size: 11px; font-weight: 800; padding: 0 10px; white-space: nowrap; color: #fff; }
@@ -92,7 +98,7 @@
       const p = new URLSearchParams();
       p.set('layout', `${E.pad2(l.id)}-${l.slug}`);
       p.set('fill', st.fill ? 'demo' : 'blank');
-      if (document.documentElement.getAttribute('data-theme') === 'dark') p.set('theme', 'dark');
+      if (st.themePinned) p.set('theme', document.documentElement.getAttribute('data-theme'));
       history.replaceState(null, '', '#' + p.toString());
     };
 
@@ -120,6 +126,8 @@
     const note = msg => { toastEl.textContent = msg; toastEl.style.opacity = '1'; clearTimeout(note._t); note._t = setTimeout(() => toastEl.style.opacity = '0', 1800); };
 
     document.getElementById('app').addEventListener('click', e => {
+      const cta = e.target.closest('a[href="#bn-end"]');
+      if (cta) { e.preventDefault(); document.getElementById('bn-end')?.scrollIntoView(); return; }
       const pt = e.target.closest('[data-ptab]'); if (pt) { st.pillTab = Number(pt.dataset.ptab); return render(); }
       const fq = e.target.closest('[data-faq]'); if (fq) { const i = Number(fq.dataset.faq); st.faqOpen = st.faqOpen === i ? -1 : i; return render(); }
       const pl = e.target.closest('[data-plate]'); if (pl) { const kg = Number(pl.dataset.plate); st.plates = st.plates.includes(kg) ? st.plates.filter(x => x !== kg) : [...st.plates, kg].sort((a, b) => b - a); return render(); }
@@ -142,8 +150,8 @@
       if (e.target.id === 'fxInput') { st.fxUsd = Number(e.target.value) || 0; const out = document.getElementById('fxOut'); if (out) out.textContent = '€' + (st.fxUsd * 0.9184).toFixed(2); }
       if (e.target.id === 'brewRange') { st.brewGrams = Number(e.target.value); render(); }
     });
-    document.getElementById('btnPrev').onclick = () => { st.idx = (st.idx - 1 + D.length) % D.length; writeHash(); render(); };
-    document.getElementById('btnNext').onclick = () => { st.idx = (st.idx + 1) % D.length; writeHash(); render(); };
+    document.getElementById('btnPrev').onclick = () => { st.idx = (st.idx - 1 + D.length) % D.length; render(); writeHash(); };
+    document.getElementById('btnNext').onclick = () => { st.idx = (st.idx + 1) % D.length; render(); writeHash(); };
     document.getElementById('btnFill').onclick = () => { st.fill = !st.fill; writeHash(); render(); };
     document.getElementById('btnVp1440').onclick = () => { st.vp = '1440'; render(); };
     document.getElementById('btnVp768').onclick = () => { st.vp = '768'; render(); };
@@ -151,10 +159,10 @@
     document.getElementById('btnGrid').onclick = () => { st.grid = !st.grid; render(); };
     document.getElementById('btnTheme').onclick = () => { st.themePinned = true; document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); writeHash(); };
     document.addEventListener('keydown', e => {
-      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (e.key.toLowerCase() === 'g') { st.grid = !st.grid; render(); }
-      if (e.key === 'ArrowLeft') { st.idx = (st.idx - 1 + D.length) % D.length; writeHash(); render(); }
-      if (e.key === 'ArrowRight') { st.idx = (st.idx + 1) % D.length; writeHash(); render(); }
+      if (e.key === 'ArrowLeft') { st.idx = (st.idx - 1 + D.length) % D.length; render(); writeHash(); }
+      if (e.key === 'ArrowRight') { st.idx = (st.idx + 1) % D.length; render(); writeHash(); }
     });
     readHash();
     render();

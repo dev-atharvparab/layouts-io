@@ -14,7 +14,7 @@
 
   const state = {
     cat: 'All', arch: '', tone: '', q: '', view: 'grid', savedOnly: false, fill: 'blank',
-    preview: 'both', activeIdx: 0, codeTab: 'css', showGrid: false, showMath: false,
+    preview: 'both', activeIdx: 0, activeId: null, codeTab: 'css', showGrid: false, showMath: false,
     pillTab: 0, plates: [25, 20, 15], faqOpen: 0, annual: true, flight: [0, 1, 2, 3], fxUsd: 1000, brewGrams: 18,
     compareIds: [],
     tuner: { shell: 28, card: 20, notch: 20, gap: 16 },
@@ -26,7 +26,8 @@
   const showToast = msg => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 1900); };
   const pad2 = E.pad2;
   const esc = E.esc;
-  const activeLayout = () => filtered[state.activeIdx] || null;
+  // Track the open layout by id: the filtered list can change under the inspector (e.g. un-saving)
+  const activeLayout = () => DATA.find(x => x.id === state.activeId) || null;
   const fullSlug = l => `${pad2(l.id)}-${l.slug}`;
 
   const persistSaved = () => {
@@ -87,7 +88,7 @@
         ? `<rect x="24" y="${y}" width="640" height="132" rx="${c}" fill="${d}"/><rect x="680" y="${y}" width="240" height="60" rx="14" fill="${lt}"/><rect x="936" y="${y}" width="240" height="60" rx="14" fill="${lt}"/><rect x="680" y="${y + 72}" width="240" height="60" rx="14" fill="${lt}"/><rect x="936" y="${y + 72}" width="240" height="60" rx="14" fill="${lt}"/>`
         : `<rect x="24" y="${y}" width="372" height="132" rx="${c}" fill="${idx ? m : lt}"/><rect x="414" y="${y}" width="372" height="132" rx="${c}" fill="${lt}"/><rect x="804" y="${y}" width="372" height="132" rx="${c}" fill="${d}"/>`;
     });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" width="1200" height="1000">\n  <title>layouts.io #${pad2(l.id)} — ${l.name}</title>\n  <rect width="1200" height="1000" fill="${bg}"/>\n  ${body}\n</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" width="1200" height="1000">\n  <title>layouts.io #${pad2(l.id)} — ${esc(l.name)}</title>\n  <rect width="1200" height="1000" fill="${bg}"/>\n  ${body}\n</svg>`;
   }
 
   // ==================== 6 FULL-SCHEMA CODE EXPORTS ====================
@@ -165,6 +166,10 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
     r.setProperty('--r-card', `${card}px`);
     r.setProperty('--r-notch', `${notch}px`);
     r.setProperty('--gap', `${gap}px`);
+    r.setProperty('--live-shell', `${shell}px`);
+    r.setProperty('--live-card', `${card}px`);
+    r.setProperty('--live-notch', `${notch}px`);
+    r.setProperty('--live-gap', `${gap}px`);
     document.getElementById('valShell').textContent = `${shell}px`;
     document.getElementById('valCard').textContent = `${card}px`;
     document.getElementById('valNotch').textContent = `${notch}px`;
@@ -259,6 +264,11 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
 
   // Unified interactive delegate inside Inspector Blueprint (identical handlers to preview.html!)
   document.getElementById('bpStage').addEventListener('click', e => {
+    // In-blueprint CTAs scroll inside their frame instead of rewriting the URL hash
+    const cta = e.target.closest('a[href="#bn-end"]');
+    if (cta) { e.preventDefault(); cta.closest('.bp-scroll')?.querySelector('#bn-end')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    const hx = e.target.closest('[data-copy-hex]');
+    if (hx) { navigator.clipboard?.writeText(hx.dataset.copyHex).catch(() => {}); showToast(`Copied ${hx.dataset.copyHex}`); return; }
     const pt = e.target.closest('[data-ptab]');
     const fq = e.target.closest('[data-faq]');
     const pl = e.target.closest('[data-plate]');
@@ -270,10 +280,13 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
     if (pl) { const kg = Number(pl.dataset.plate); state.plates = state.plates.includes(kg) ? state.plates.filter(x => x !== kg) : [...state.plates, kg].sort((a, b) => b - a); }
     if (fl) { const i = Number(fl.dataset.flight); state.flight = state.flight.includes(i) ? state.flight.filter(x => x !== i) : [...state.flight, i]; }
     if (bl) state.annual = bl.dataset.bill === '1';
-    const hx = e.target.closest('[data-copy-hex]');
-    if (hx) { navigator.clipboard?.writeText(hx.dataset.copyHex).catch(() => {}); showToast(`Copied ${hx.dataset.copyHex}`); return; }
     const l = activeLayout();
     if (l) { document.getElementById('bpDeskCanvas').innerHTML = renderBlueprint(l, false); document.getElementById('bpMobCanvas').innerHTML = renderBlueprint(l, true); }
+  });
+  document.getElementById('bpStage').addEventListener('submit', e => {
+    if (!e.target.matches('[data-live-form]')) return;
+    e.preventDefault();
+    showToast('Demo signup captured');
   });
   document.getElementById('bpStage').addEventListener('input', e => {
     if (e.target.id === 'fxInput') { state.fxUsd = Number(e.target.value) || 0; const out = document.getElementById('fxOut'); if (out) out.textContent = '€' + (state.fxUsd * 0.9184).toFixed(2); }
@@ -385,6 +398,7 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
     state.activeIdx = (idx + filtered.length) % filtered.length;
     state.pillTab = 0; state.faqOpen = 0;
     const l = filtered[state.activeIdx];
+    state.activeId = l.id;
     const a = ARCH[l.arch] || ARCH.C;
     state.tuner = { shell: l.rShell, card: l.rCard, notch: l.rNotch, gap: l.gap };
     document.getElementById('insId').textContent = `#${pad2(l.id)}`;
@@ -406,9 +420,13 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
   }
   const closeModal = () => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; syncGridUI(); writeHash(null); lastTrigger?.focus?.(); };
 
+  const stepModal = dir => {
+    const i = filtered.findIndex(l => l.id === state.activeId);
+    openModal(i >= 0 ? i + dir : dir > 0 ? state.activeIdx : state.activeIdx - 1);
+  };
   document.getElementById('insClose').addEventListener('click', closeModal);
-  document.getElementById('insPrev').addEventListener('click', () => openModal(state.activeIdx - 1));
-  document.getElementById('insNext').addEventListener('click', () => openModal(state.activeIdx + 1));
+  document.getElementById('insPrev').addEventListener('click', () => stepModal(-1));
+  document.getElementById('insNext').addEventListener('click', () => stepModal(1));
   document.getElementById('insSaveBtn').addEventListener('click', () => { const l = activeLayout(); if (l) toggleSave(l.id); });
   document.getElementById('insShareBtn').addEventListener('click', async () => { writeHash(activeLayout()); try { await navigator.clipboard.writeText(location.href); showToast('Deep-link URL copied'); } catch { showToast('Copy URL from address bar'); } });
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
@@ -438,13 +456,14 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
   document.getElementById('dlCode').addEventListener('click', () => { const l = activeLayout(); if (!l) return; const blob = new Blob([document.getElementById('codeOut').textContent], { type: 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `layouts-io-${fullSlug(l)}.${CODE_EXT[state.codeTab] || 'txt'}`; a.click(); URL.revokeObjectURL(a.href); showToast(`Downloaded .${CODE_EXT[state.codeTab] || 'txt'}`); });
 
   document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
     if (!typing && e.key.toLowerCase() === 'g') { state.showGrid = !state.showGrid; syncGridUI(); return; }
     if (e.key === '/' && !modal.classList.contains('open') && !typing) { e.preventDefault(); document.getElementById('searchInput').focus(); return; }
     if (e.key === 'Escape') { if (cmpModal.classList.contains('open')) closeCompare(); else if (modal.classList.contains('open')) closeModal(); return; }
     if (!modal.classList.contains('open')) return;
-    if (e.key === 'ArrowLeft' && !typing) openModal(state.activeIdx - 1);
-    if (e.key === 'ArrowRight' && !typing) openModal(state.activeIdx + 1);
+    if (e.key === 'ArrowLeft' && !typing) stepModal(-1);
+    if (e.key === 'ArrowRight' && !typing) stepModal(1);
     if (e.key === 'Tab') {
       const f = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
       if (!f.length) return;
@@ -464,7 +483,10 @@ ${l.blocks.map((b, i) => `  ${i + 1}. ${b.title} [${b.type}] — desktop: ${b.co
     document.querySelectorAll('[data-fill]').forEach(b => b.classList.toggle('is-active', b.dataset.fill === state.fill));
     const wantVp = p.get('vp'), lay = p.get('layout');
     if (lay) {
-      const idx = filtered.findIndex(l => fullSlug(l) === lay || pad2(l.id) === lay);
+      const matches = l => fullSlug(l) === lay || pad2(l.id) === lay;
+      // A shared link must open even when the recipient's filters (e.g. Saved) would hide the layout
+      if (!filtered.some(matches) && DATA.some(matches)) { document.getElementById('resetFilters').click(); render(); }
+      const idx = filtered.findIndex(matches);
       if (idx >= 0) { openModal(idx); if (wantVp && ['both', '1440', '1280', '768', '390'].includes(wantVp)) setPreviewMode(wantVp); }
     } else if (wantVp && ['both', '1440', '1280', '768', '390'].includes(wantVp)) setPreviewMode(wantVp);
   };

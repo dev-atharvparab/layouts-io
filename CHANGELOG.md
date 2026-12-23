@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.2 (Mobile, inspector and accessibility fixes)
+- Fixed the Index view showing the card grid underneath it.
+- Fixed the inspector side panel being squashed on tablets and phones.
+- Fixed header, preview navigation and preview dock overflow on small screens.
+- Fixed swatch copy and demo forms inside the inspector, and in-blueprint buttons rewriting the page URL.
+- Fixed the live tuner not reaching all inspector blocks, and the wrong layout being tracked after un-saving.
+- Closed dialogs are now hidden from keyboard navigation.
+- Rewrote the README and page descriptions; removed the duplicate Pages workflow that skipped validation.
+
 ## v5.0 (Interactive Sandbox, Compare Mode & CLI Exporter)
 - Added standalone full-viewport **`preview.html`** (`Launch Live ↗` from inspector) with working interactive widgets (`Barbell Plate Loader`, `FX Converter`, `Brew Ratio`, `4-Glass Flight Tray`, `Programme Pill Tabs`, `FAQ Accordion`, `Billing Toggle`), concave radial-gradient notches, viewport switcher, grid overlay, and dark/light studio dock.
 - Added **Side-by-Side Compare Mode (`A vs B`)** with card `⇄` toggle, floating Compare Dock, geometry delta stats, and block-by-block stack comparison.

@@ -51,6 +51,8 @@ body {
 }
 button, input, select { font: inherit; color: inherit; background: none; border: none; }
 button { cursor: pointer; }
+/* Component display rules must never override the hidden attribute (Grid/Index switch) */
+[hidden] { display: none !important; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
@@ -272,8 +274,8 @@ select { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid 
 .footer-shell p { font-size: 12.5px; color: var(--mid); }
 
 /* ==================== FULL-SCREEN BLUEPRINT INSPECTOR MODAL ==================== */
-.modal { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,14,0.62); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 14px; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
-.modal.open { opacity: 1; pointer-events: auto; }
+.modal { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,14,0.62); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 14px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.22s ease, visibility 0s 0.22s; }
+.modal.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.22s ease; }
 .modal-panel { width: min(1420px, 100%); height: min(900px, 95svh); background: var(--surface); border: 1px solid var(--line); border-radius: 26px; display: flex; flex-direction: column; overflow: hidden; transform: scale(0.96); transition: transform 0.3s var(--ease); outline: none; }
 .modal.open .modal-panel { transform: scale(1); }
 .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -425,9 +427,9 @@ select { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid 
 
 @media (max-width: 1080px) {
   .hero-card { grid-template-columns: 1fr; }
-  .modal-body { grid-template-columns: 1fr; overflow-y: auto; }
-  .bp-side { border-left: none; border-top: 1px solid var(--line); }
-  .bp-stage { min-height: 440px; }
+  .modal-body { display: block; overflow-y: auto; }
+  .bp-side { border-left: none; border-top: 1px solid var(--line); overflow: visible; }
+  .bp-stage { height: max(440px, 62svh); }
   .list-row { grid-template-columns: 44px 1.2fr 1fr 70px; }
   .list-row > :nth-child(4), .list-row > :nth-child(5) { display: none; }
 }
@@ -454,20 +456,31 @@ select { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid 
 @media (max-width: 720px) {
   .topbar-shell { height: 52px; padding: 0 6px 0 12px; gap: 6px; }
   .brand-name { font-size: 14px; }
-  .saved-lbl, .topbar .seg, .seg-vp { display: none; }
-  .search-wrap { max-width: none; height: 36px; padding: 0 10px; }
+  .saved-lbl, .topbar .seg, .seg-vp, #gridOverlayBtn { display: none; }
+  .search-wrap { min-width: 0; max-width: none; height: 36px; padding: 0 10px; }
   .search-wrap input { font-size: 16px; }
   .saved-btn { height: 36px; padding: 0 9px; }
   .icon-pill { width: 36px; height: 36px; }
   .hero-card { padding: 20px; border-radius: 22px; }
   .hero-preview { display: none; }
   .catalog-grid { grid-template-columns: 1fr; }
-  .bp-stage { flex-direction: column; padding: 12px; }
+  .modal-head { gap: 8px; padding: 10px 12px; }
+  .mh-right { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .mh-right > * { flex: none; }
+  #insClose { order: -3; } #insPrev { order: -2; } #insNext { order: -1; }
+  .bp-stage { flex-direction: column; padding: 12px; height: auto; overflow: visible; }
+  .bp-desktop { flex: none; }
+  .bp-frame-wrap { flex: none; height: 56svh; min-height: 320px; }
   .bp-desktop .bp-scroll { overflow-x: auto; }
   .bp-desktop .bs-sec { min-width: 560px; }
-  .bp-mobile { width: 100%; max-height: 320px; }
+  .bp-mobile { width: 100%; }
+  .bp-phone { flex: none; height: 480px; }
   .modal { padding: 6px; }
   .modal-panel { height: 96svh; border-radius: 20px; }
   .sec-box ol { grid-template-columns: 1fr; }
   .code-tabs { grid-template-columns: repeat(3, 1fr); border-radius: 14px; }
+  .compare-dock { left: 10px; right: 10px; transform: none; width: fit-content; margin-inline: auto; }
+}
+@media (max-width: 430px) {
+  .topbar .brand-name { display: none; }
 }

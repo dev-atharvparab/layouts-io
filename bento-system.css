@@ -78,7 +78,7 @@
 .bn-bar.lg { height: 12px; width: 64%; }
 
 /* Top-Level Architectural Sections (NO double-nesting on nav & hero!) */
-.bn-page { display: grid; gap: var(--gap); width: 100%; }
+.bn-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); width: 100%; }
 .bn-nav {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   height: 54px; padding: 0 9px 0 20px; border-radius: 999px;
@@ -202,6 +202,10 @@
 .bn-footer { border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); padding: clamp(16px, 2.2vw, 26px); }
 
 /* Mobile & Compact Preview Responsiveness */
+.bn-is-mob .bn-nav { height: auto !important; min-height: 44px; padding-block: 6px !important; }
+.bn-is-mob .bn-nav .bn-cta { height: auto !important; min-height: 30px; white-space: normal; text-align: center; line-height: 1.2; padding-block: 5px !important; }
+.bn-is-mob .bn-sec[data-block="logo-strip"] .bn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.bn-is-mob .bn-logo { overflow-wrap: anywhere; text-align: center; letter-spacing: 0.02em; }
 .bn-is-mob .bn-nav-links, .bn-is-mob .bn-grid-hide-mob { display: none !important; }
 .bn-is-mob .bn-grid-r { grid-template-columns: 1fr !important; }
 .bn-is-mob .bn-hero { grid-template-columns: 1fr !important; }
@@ -213,3 +217,11 @@
   .bn-hero.is-live { min-height: 400px; }
   .bn-hero.is-live .bn-hero-mob-col { grid-template-columns: 1fr !important; }
 }
+@media (max-width: 480px) {
+  .bn-sec[data-block="logo-strip"] .bn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .bn-logo { overflow-wrap: anywhere; text-align: center; letter-spacing: 0.02em; }
+  .bn-nav { height: auto !important; min-height: 54px; padding-block: 8px !important; }
+  .bn-nav .bn-cta { height: auto !important; min-height: 32px; white-space: normal; text-align: center; line-height: 1.2; padding-block: 6px !important; }
+}
+.bn-is-mob .bn-table { table-layout: fixed; }
+.bn-is-mob .bn-table th, .bn-is-mob .bn-table td { padding: 6px 5px !important; font-size: 9px !important; letter-spacing: 0.02em; overflow-wrap: anywhere; }

@@ -1,56 +1,104 @@
+<div align="center">
+
 # layouts.io
 
-An open-source, zero-dependency architectural wireframe library of **60 unique notched-bento website blueprints** across **10 categories**, **12 structural archetypes (`A`–`L`)**, and **29 explicit block types** (`483` responsive blocks — zero generic fallbacks, `60/60` unique headlines & structural signatures).
+**Sixty sculpted website skeletons. Zero filler.**
 
-**Live Demo (GitHub Pages):** https://dev-atharvparab.github.io/layouts-io/
+An open-source library of notched-bento wireframe blueprints you can browse, tune live, and export to Figma or code.
 
-> Update canonical/OG URLs in `index.html`, `robots.txt`, `sitemap.xml`, and `package.json` if you fork under a different repo or custom domain.
+### [**Open the live studio →**](https://dev-atharvparab.github.io/layouts-io/)
+
+[Full-screen preview](https://dev-atharvparab.github.io/layouts-io/preview.html) · [Suggest a layout](https://github.com/dev-atharvparab/layouts-io/issues/new?template=new-layout.yml) · [Report a bug](https://github.com/dev-atharvparab/layouts-io/issues/new) · [Changelog](./CHANGELOG.md)
+
+[![Validate](https://github.com/dev-atharvparab/layouts-io/actions/workflows/validate.yml/badge.svg)](https://github.com/dev-atharvparab/layouts-io/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-121215.svg)](./LICENSE)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-121215.svg)
+
+<a href="https://dev-atharvparab.github.io/layouts-io/"><img src="./og-image.png" alt="layouts.io: 60 notched-bento website wireframes" width="760"></a>
+
+</div>
+
+## What's inside
+
+| 60 layouts | 10 categories | 12 archetypes | 29 block types |
+|:---:|:---:|:---:|:---:|
+| Unique headline and structure each | 6 layouts per category | Notched-bento hero systems | 483 responsive blocks in total |
+
+**Categories:** SaaS & AI · E-Commerce & D2C · Fitness & Wellness · Architecture & Real Estate · Food & Hospitality · Health & Clinics · Creative & Media · Finance & Legal · Industrial & Mobility · Events & Education
 
 ## Features
 
-- **12 Notched-Bento Archetypes (`A`–`L`)** rendered with pure CSS concave `radial-gradient` corner scoops (scalable via live custom properties).
-- **29 Explicit Block Types** — `bento-2x2`, `tabs-pills` (interactive in preview), `widget-builder` (`barbell`, `flight`, `fx`, `tree`, `brew`, `bundle`, `slider`, `timer`, `tracker`), `dial-module`, `waveform-chart`, `bracket-tree`, `table-matrix`, `timeline-steps`, `map-card`, `pass-overlap`, `kpi-matrix`, `swatch-strip`, `logo-strip`, `filmstrip-h`, `grid-staggered-3`, `grid-4`, `grid-3`, `split-50`, `split-media`, `pricing-trio`, `quote-bento`, `rows-list`, `dark-band`, `drawer-cta`, `cta-portal`, `nav-pill`, `hero-arch`, `rail-8`, and `footer-3col`.
-- **`Blank | Filled Demo` Mode** — toggle every blueprint between monochrome skeleton wireframes and realistic niche content with deep-link URL state (`#layout=...&code=react&vp=1280&fill=demo`).
-- **Live Geometry Tuner** — adjust Shell Radius, Card Radius, Notch Radius, and Gutter Gap in real time.
-- **Figma-Ready Full-Page SVG Export** — accurate vector geometry for all 12 archetypes plus lower blueprint bands.
-- **6 Code Exports** — CSS, HTML, Tailwind v4, React/Next.js TSX, JSON schema, and AI build Prompt derived directly from each layout's explicit `blocks[]`.
-- **Keyboard & A11y** — `/` to search, `G` for 12-column guide overlay, `Notch Math` geometry highlights, modal focus trap, `←`/`→` stepping, `Escape` close, `prefers-reduced-motion`.
-- **Zero External CDNs** — self-hosted subset `Inter` fonts, Brotli/Gzip static server, SEO/OG/Twitter/JSON-LD, PWA manifest, sitemap, robots, and branded `404.html`.
+- **Blank or Filled Demo.** Switch any blueprint between a monochrome wireframe and realistic sample content.
+- **Live geometry tuner.** Adjust shell, card and notch radii and the gutter gap in real time.
+- **Figma-ready SVG.** Copy or download a full-page vector of any layout.
+- **Six exports.** CSS, HTML, Tailwind v4, React TSX, JSON and an AI build prompt. The code exports are structural starters: section bodies are left as comments for you to fill.
+- **Side-by-side compare.** Put two layouts next to each other and see how their structure differs.
+- **Search, filter and save.** Filter by category, archetype or tone, bookmark favourites and export them as JSON.
+- **Shareable links.** The open layout, viewport, fill mode and code tab are kept in the URL.
+- **No build step, no CDN.** Plain HTML, CSS and JavaScript with self-hosted fonts.
 
-## Live Sandbox & CLI Exporter
+## Using the studio
 
-- Click **`Live ↗`** inside any layout inspector to launch **`preview.html`** — a full-viewport standalone preview with working interactive widgets (`Barbell Plate Loader`, `FX Converter`, `Brew Ratio`, `Flight Tray`, `Programme Pill Tabs`, `FAQ Accordion`, `Billing Toggle`).
-- Click **`⇄`** on any two cards to compare architectures **Side-by-Side (`A vs B`)**.
-- Export any layout directly to a single standalone HTML file with zero dependencies:
+1. Open the [live studio](https://dev-atharvparab.github.io/layouts-io/) and pick a layout.
+2. Choose **Filled Demo**, a viewport width, and tune the geometry.
+3. **Copy SVG** into Figma, or copy one of the code exports.
+4. Press **Live ↗** for the [full-screen preview](https://dev-atharvparab.github.io/layouts-io/preview.html#layout=13&fill=demo).
+
+| Key | Action |
+|---|---|
+| `/` | Focus search |
+| `G` | Toggle the 12-column guide |
+| `←` `→` | Previous / next layout |
+| `Esc` | Close the inspector |
+
+## Run it locally
+
+Requires Node.js 18 or newer. There is nothing to install.
+
+```bash
+git clone https://github.com/dev-atharvparab/layouts-io.git
+cd layouts-io
+node server.mjs
+```
+
+Then open <http://127.0.0.1:8090>.
+
+### Export a single page
 
 ```bash
 node scripts/export-html.mjs 13 --out dist/strength-club.html
 ```
 
-Add `--blank` for monochrome skeleton output or `--dark` for dark theme.
+Add `--blank` for a skeleton or `--dark` for the dark theme.
 
-## Quick Start
-
-Requires Node.js 18+:
+### Check your changes
 
 ```bash
-node server.mjs
+npm run check
+npm run validate
 ```
 
-Open `http://127.0.0.1:8090`.
+The validator enforces unique ids, slugs, headlines and block signatures, known block types with desktop and mobile columns, and the presence of the required project files.
 
-## Validate Schema & Assets
+## Project structure
 
-```bash
-node --check app.js && node --check server.mjs && node scripts/validate.mjs
-```
+| Path | Purpose |
+|---|---|
+| `index.html`, `app.js`, `styles.css` | The studio |
+| `preview.html` | Full-screen standalone preview |
+| `bento-engine.js`, `bento-system.css` | Shared renderer and design tokens |
+| `layouts-data.js` | All 60 layouts and 12 archetypes |
+| `scripts/` | Validator and HTML exporter |
+| `server.mjs` | Zero-dependency local server |
 
-The validator enforces:
-- Every layout has a unique `id`, `slug`, and structural block signature (`60/60`).
-- Every block belongs to the 29 explicit types with zero adjacent duplicate types.
-- Explicit responsive `cols` and `mobileCols` on every block.
-- Required SEO, PWA, and OSS files exist.
+## Deployment
+
+Every push to `main` is validated and published to GitHub Pages by [`pages.yml`](.github/workflows/pages.yml). `netlify.toml` and `vercel.json` are included for those hosts. If you fork, update the URLs in `index.html`, `robots.txt`, `sitemap.xml` and `package.json`.
+
+## Contributing
+
+New layouts and fixes are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md), the [Code of Conduct](./CODE_OF_CONDUCT.md) and the [Security Policy](./SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). Note: confirm domain/trademark availability of `layouts.io` before public deployment under that name.
+[MIT](./LICENSE). Maintained by [@dev-atharvparab](https://github.com/dev-atharvparab).
