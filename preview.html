@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>layouts.io — Live Blueprint Preview</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/Inter-400-sub.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/Inter-700-sub.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="bento-system.css?v=7.0">
+  <style>
+    @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('fonts/Inter-400-sub.ttf') format('truetype'); }
+    @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('fonts/Inter-600-sub.ttf') format('truetype'); }
+    @font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url('fonts/Inter-700-sub.ttf') format('truetype'); }
+    @font-face { font-family: 'Inter'; font-weight: 800; font-display: swap; src: url('fonts/Inter-800-sub.ttf') format('truetype'); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; scroll-behavior: smooth; overflow-x: clip; }
+    body { background: var(--bg); color: var(--ink); min-height: 100svh; padding: 14px 14px 96px; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; color: inherit; background: none; border: none; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    body.show-grid::after {
+      content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; max-width: 1360px; margin: 0 auto;
+      background: repeating-linear-gradient(90deg, rgba(255,68,34,.12) 0, rgba(255,68,34,.12) calc(100% / 12 - 14px), transparent calc(100% / 12 - 14px), transparent calc(100% / 12));
+      border-inline: 1px solid rgba(255,68,34,.35);
+    }
+    .stage { max-width: 1360px; margin: 0 auto; transition: max-width 0.3s var(--ease); }
+    .stage.vp-768 { max-width: 768px; }
+    .stage.vp-390 { max-width: 390px; }
+    .dock {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90;
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px;
+      background: rgba(18,18,22,0.92); backdrop-filter: blur(12px); color: #F7F6F2;
+      box-shadow: 0 18px 40px rgba(0,0,0,.28); max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none;
+    }
+    .dock::-webkit-scrollbar { display: none; }
+    .dock-b { height: 34px; padding: 0 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #CFCBC2; transition: background .15s, color .15s; }
+    .dock-b:hover, .dock-b.on { background: #F7F6F2; color: #121215; }
+    .dock-sep { width: 1px; height: 20px; background: rgba(255,255,255,.18); flex: none; }
+    .dock-tag { font-size: 11px; font-weight: 800; padding: 0 10px; white-space: nowrap; color: #fff; }
+    @media (prefers-reduced-motion: reduce) { .stage { transition: none; } html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main class="stage bn-page" id="app"></main>
+
+  <nav class="dock" aria-label="Live preview controls">
+    <a class="dock-b" href="index.html">← Studio</a>
+    <span class="dock-sep"></span>
+    <span class="dock-tag" id="dockName">#13</span>
+    <button class="dock-b" id="btnPrev" aria-label="Previous layout">←</button>
+    <button class="dock-b" id="btnNext" aria-label="Next layout">→</button>
+    <span class="dock-sep"></span>
+    <button class="dock-b" id="btnFill">Filled Demo</button>
+    <button class="dock-b" id="btnVp1440">1440</button>
+    <button class="dock-b" id="btnVp768">768</button>
+    <button class="dock-b" id="btnVp390">390</button>
+    <button class="dock-b" id="btnGrid">Grid</button>
+    <button class="dock-b" id="btnTheme" aria-label="Toggle theme">◐</button>
+  </nav>
+
+  <script src="layouts-data.js?v=7.0"></script>
+  <script src="bento-engine.js?v=7.1"></script>
+  <script>
+  (() => {
+    const D = window.LAYOUTS_DATA || [];
+    const E = window.BentoEngine;
+    const st = { idx: 12, fill: true, vp: '1440', grid: false, pillTab: 0, faqOpen: 0, annual: true, plates: [25, 20, 15], fxUsd: 1000, brewGrams: 18, flight: [0, 1, 2, 3], themePinned: false };
+
+    const readHash = () => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      const lay = p.get('layout');
+      if (lay) {
+        const i = D.findIndex(x => `${E.pad2(x.id)}-${x.slug}` === lay || E.pad2(x.id) === lay || String(x.id) === lay);
+        if (i >= 0) st.idx = i;
+      }
+      if (p.get('fill') === 'blank') st.fill = false;
+      else if (p.get('fill') === 'demo') st.fill = true;
+      const r = document.documentElement.style;
+      for (const [k, v] of [['shell', '--r-shell'], ['card', '--r-card'], ['notch', '--r-notch'], ['gap', '--gap']]) {
+        const raw = p.get(k);
+        if (raw !== null && raw !== '') { const n = Number(raw); if (Number.isFinite(n) && n >= 0 && n <= 48) r.setProperty(v, n + 'px'); }
+      }
+      const th = p.get('theme');
+      if (th === 'dark' || th === 'light') { st.themePinned = true; document.documentElement.setAttribute('data-theme', th); }
+      else { st.themePinned = false; document.documentElement.setAttribute('data-theme', D[st.idx]?.tone === 'dark' ? 'dark' : 'light'); }
+    };
+
+    const writeHash = () => {
+      const l = D[st.idx]; if (!l) return;
+      const p = new URLSearchParams();
+      p.set('layout', `${E.pad2(l.id)}-${l.slug}`);
+      p.set('fill', st.fill ? 'demo' : 'blank');
+      if (document.documentElement.getAttribute('data-theme') === 'dark') p.set('theme', 'dark');
+      history.replaceState(null, '', '#' + p.toString());
+    };
+
+    function render() {
+      const l = D[st.idx]; if (!l) return;
+      if (!st.themePinned) document.documentElement.setAttribute('data-theme', l.tone === 'dark' ? 'dark' : 'light');
+      document.title = `layouts.io — #${E.pad2(l.id)} ${l.name} (Live)`;
+      document.getElementById('dockName').textContent = `#${E.pad2(l.id)} · ${l.name}`;
+      document.getElementById('btnFill').classList.toggle('on', st.fill);
+      document.getElementById('btnFill').textContent = st.fill ? 'Filled Demo' : 'Blank Frame';
+      document.getElementById('btnVp1440').classList.toggle('on', st.vp === '1440');
+      document.getElementById('btnVp768').classList.toggle('on', st.vp === '768');
+      document.getElementById('btnVp390').classList.toggle('on', st.vp === '390');
+      document.getElementById('btnGrid').classList.toggle('on', st.grid);
+      document.body.classList.toggle('show-grid', st.grid);
+      const app = document.getElementById('app');
+      const mode = st.vp === '390' ? 'mob' : 'live';
+      app.className = `stage bn-page${st.vp === '768' ? ' vp-768' : st.vp === '390' ? ' vp-390 bn-is-mob' : ''}`;
+      app.innerHTML = l.blocks.map((b, i) => E.renderBlock(l, b, i, st.fill, st, mode)).join('');
+    }
+
+    const toastEl = document.createElement('div');
+    toastEl.style.cssText = 'position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:120;padding:8px 16px;border-radius:999px;background:#121215;color:#F7F6F2;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s';
+    document.body.appendChild(toastEl);
+    const note = msg => { toastEl.textContent = msg; toastEl.style.opacity = '1'; clearTimeout(note._t); note._t = setTimeout(() => toastEl.style.opacity = '0', 1800); };
+
+    document.getElementById('app').addEventListener('click', e => {
+      const pt = e.target.closest('[data-ptab]'); if (pt) { st.pillTab = Number(pt.dataset.ptab); return render(); }
+      const fq = e.target.closest('[data-faq]'); if (fq) { const i = Number(fq.dataset.faq); st.faqOpen = st.faqOpen === i ? -1 : i; return render(); }
+      const pl = e.target.closest('[data-plate]'); if (pl) { const kg = Number(pl.dataset.plate); st.plates = st.plates.includes(kg) ? st.plates.filter(x => x !== kg) : [...st.plates, kg].sort((a, b) => b - a); return render(); }
+      const fl = e.target.closest('[data-flight]'); if (fl) { const i = Number(fl.dataset.flight); st.flight = st.flight.includes(i) ? st.flight.filter(x => x !== i) : [...st.flight, i]; return render(); }
+      const bl = e.target.closest('[data-bill]'); if (bl) { st.annual = bl.dataset.bill === '1'; return render(); }
+      const hx = e.target.closest('[data-copy-hex]'); if (hx) { navigator.clipboard?.writeText(hx.dataset.copyHex).catch(() => {}); return note(`Copied ${hx.dataset.copyHex}`); }
+      const cs = e.target.closest('[data-copy-sec]'); if (cs) {
+        const sec = cs.closest('section');
+        if (sec) { navigator.clipboard?.writeText(sec.outerHTML).catch(() => {}); note(`Copied section #${Number(cs.dataset.copySec) + 1} HTML`); }
+      }
+    });
+    document.getElementById('app').addEventListener('submit', e => {
+      if (!e.target.matches('[data-live-form]')) return;
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.textContent = "You're on the list ✓";
+      note('Demo signup captured');
+    });
+    document.getElementById('app').addEventListener('input', e => {
+      if (e.target.id === 'fxInput') { st.fxUsd = Number(e.target.value) || 0; const out = document.getElementById('fxOut'); if (out) out.textContent = '€' + (st.fxUsd * 0.9184).toFixed(2); }
+      if (e.target.id === 'brewRange') { st.brewGrams = Number(e.target.value); render(); }
+    });
+    document.getElementById('btnPrev').onclick = () => { st.idx = (st.idx - 1 + D.length) % D.length; writeHash(); render(); };
+    document.getElementById('btnNext').onclick = () => { st.idx = (st.idx + 1) % D.length; writeHash(); render(); };
+    document.getElementById('btnFill').onclick = () => { st.fill = !st.fill; writeHash(); render(); };
+    document.getElementById('btnVp1440').onclick = () => { st.vp = '1440'; render(); };
+    document.getElementById('btnVp768').onclick = () => { st.vp = '768'; render(); };
+    document.getElementById('btnVp390').onclick = () => { st.vp = '390'; render(); };
+    document.getElementById('btnGrid').onclick = () => { st.grid = !st.grid; render(); };
+    document.getElementById('btnTheme').onclick = () => { st.themePinned = true; document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); writeHash(); };
+    document.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key.toLowerCase() === 'g') { st.grid = !st.grid; render(); }
+      if (e.key === 'ArrowLeft') { st.idx = (st.idx - 1 + D.length) % D.length; writeHash(); render(); }
+      if (e.key === 'ArrowRight') { st.idx = (st.idx + 1) % D.length; writeHash(); render(); }
+    });
+    readHash();
+    render();
+    window.addEventListener('hashchange', () => { readHash(); render(); });
+  })();
+  </script>
+</body>
+</html>

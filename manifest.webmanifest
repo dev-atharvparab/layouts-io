@@ -1,0 +1,12 @@
+{
+  "name": "layouts.io — 60 Blank Notched Bento Wireframes",
+  "short_name": "layouts.io",
+  "description": "60 blank architectural website wireframes across 10 categories and 12 notched-bento archetypes.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EAE8E3",
+  "theme_color": "#EAE8E3",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

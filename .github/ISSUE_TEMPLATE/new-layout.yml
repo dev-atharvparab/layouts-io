@@ -1,0 +1,43 @@
+name: Suggest a New Layout
+description: Propose layout #61+ for the layouts.io catalog
+title: "[Layout]: "
+labels: ["enhancement", "layout"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Layout Name
+      placeholder: e.g. Architecture Portfolio Split
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - SaaS & AI
+        - E-Commerce & D2C
+        - Fitness & Wellness
+        - Architecture & Real Estate
+        - Food & Hospitality
+        - Health & Clinics
+        - Creative & Media
+        - Finance & Legal
+        - Industrial & Mobility
+        - Events & Education
+    validations:
+      required: true
+  - type: dropdown
+    id: archetype
+    attributes:
+      label: Archetype (A–L)
+      options: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+    validations:
+      required: true
+  - type: textarea
+    id: sections
+    attributes:
+      label: Exact Section Sequence
+      placeholder: "1. Floating Pill Nav\n2. Dual-Notch Hero\n...\n8. Rounded Footer"
+    validations:
+      required: true

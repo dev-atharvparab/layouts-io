@@ -1,0 +1,23 @@
+{
+  "name": "layouts-io",
+  "version": "7.1.0",
+  "description": "Open-source library of 60 notched-bento architectural website wireframes across 10 categories, 12 archetypes, and 29 block types.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dev-atharvparab/layouts-io.git"
+  },
+  "homepage": "https://dev-atharvparab.github.io/layouts-io/",
+  "keywords": ["wireframes", "bento", "ui", "layouts", "figma", "tailwind", "react", "design-system", "open-source"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "check": "node --check app.js && node --check bento-engine.js && node --check layouts-data.js && node --check server.mjs && node --check scripts/validate.mjs && node --check scripts/export-html.mjs",
+    "validate": "node scripts/validate.mjs",
+    "export": "node scripts/export-html.mjs"
+  }
+}
